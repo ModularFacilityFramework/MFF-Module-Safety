@@ -60,7 +60,11 @@ function Dashboard({ coreApi }) {
   // (same as elsewhere in this module), everyone else only sees a tab once
   // one of their roles has been explicitly granted it there.
   const [access, setAccess] = useState(null);
-  const [activeTab, setActiveTab] = useState(null);
+  // Remembered per user across leaving the page, reload and logout. A saved
+  // tab this user can no longer see falls back to the first visible one below.
+  const [activeTab, setActiveTab] = coreApi.usePageState(
+    'safety.dashboard.tab', null, [null, ...TABS.map(tab => tab.key), 'page-access']
+  );
 
   useEffect(() => {
     api.get('/safety/page-access')
