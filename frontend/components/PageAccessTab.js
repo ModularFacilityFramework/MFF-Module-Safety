@@ -11,6 +11,14 @@ const hintStyle = { fontSize: '12px', color: '#856404', backgroundColor: '#fff3c
 const saveButtonStyle = { padding: '5px 10px', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', backgroundColor: '#007bff', marginTop: '12px' };
 const savedChipStyle = { display: 'inline-block', padding: '2px 6px', margin: '0 0 0 10px', borderRadius: '3px', fontSize: '11px', color: 'white', backgroundColor: '#28a745' };
 
+// Order-independent form of an access map, to tell whether it differs from
+// what the server holds.
+const accessSnapshot = (access) => JSON.stringify(
+  Object.keys(access).sort().map(key => [key, [...access[key]].sort()])
+);
+// Stands in for coreApi.useHoldReload on cores that don't have it.
+const useNoReloadHold = () => {};
+
 function PageAccessTab({ coreApi }) {
   const { api, useAuth, useRoles } = coreApi;
   const { userData } = useAuth();
@@ -22,6 +30,13 @@ function PageAccessTab({ coreApi }) {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [storedSnapshot, setStoredSnapshot] = useState(null);
+
+  // Unsaved ticks are not page state, so stop core's automatic reload after an
+  // update from discarding them.
+  const useHoldReload = typeof coreApi.useHoldReload === 'function' ? coreApi.useHoldReload : useNoReloadHold;
+  const unsaved = storedSnapshot !== null && accessSnapshot(access) !== storedSnapshot;
+  useHoldReload(unsaved, 'Safety: unsaved page access changes');
 
   // Core's shared natural sorting (see "Sortable tables" in
   // docs/MFF-Core_module-core-api.md). Must stay above the early returns.
@@ -34,7 +49,12 @@ function PageAccessTab({ coreApi }) {
 
   useEffect(() => {
     api.get('/safety/page-access')
-      .then(res => { setPages(res.data.pages); setRoles(res.data.roles); setAccess(res.data.access); })
+      .then(res => {
+        setPages(res.data.pages);
+        setRoles(res.data.roles);
+        setAccess(res.data.access);
+        setStoredSnapshot(accessSnapshot(res.data.access));
+      })
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   }, [api]);
@@ -52,8 +72,9 @@ function PageAccessTab({ coreApi }) {
   function handleSave() {
     setSaving(true);
     setError('');
+    const sent = accessSnapshot(access);
     api.put('/safety/page-access', { access })
-      .then(() => setSaved(true))
+      .then(() => { setSaved(true); setStoredSnapshot(sent); })
       .catch(err => setError(err.message))
       .finally(() => setSaving(false));
   }
