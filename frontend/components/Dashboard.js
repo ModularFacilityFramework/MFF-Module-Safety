@@ -23,31 +23,29 @@ const TABS = [
   { key: 'overview', label: 'Overview', component: OverviewTab }
 ];
 
+// Colours come from core's theme variables (never hex: docs/MFF-Core_module-ui-guide.md,
+// "Theme and layout"), so dark mode works. Core already pads the page by 8 px,
+// so this component adds no outer padding or panel of its own.
 const tabBarStyle = {
   display: 'flex',
-  borderBottom: '1px solid #dee2e6',
-  marginBottom: '20px',
-  backgroundColor: '#f8f9fa'
+  borderBottom: '1px solid var(--line)',
+  marginBottom: '8px',
+  backgroundColor: 'var(--surface-alt)'
 };
 
 function tabStyle(isActive) {
   return {
-    padding: '10px 20px',
+    padding: '6px 14px',
     cursor: 'pointer',
-    backgroundColor: isActive ? '#ffffff' : 'transparent',
-    borderBottom: isActive ? '2px solid #007bff' : 'none',
-    fontWeight: isActive ? 'bold' : 'normal',
-    border: isActive ? '1px solid #dee2e6' : 'none',
+    backgroundColor: isActive ? 'var(--surface)' : 'transparent',
+    borderBottom: isActive ? '2px solid var(--brand)' : '2px solid transparent',
+    color: isActive ? 'var(--brand)' : 'var(--ink)',
+    fontWeight: isActive ? 600 : 'normal',
     fontSize: '13px'
   };
 }
 
-const contentPanelStyle = {
-  backgroundColor: '#ffffff',
-  padding: '20px',
-  border: '1px solid #dee2e6',
-  borderRadius: '0 0 4px 4px'
-};
+const contentPanelStyle = {};
 
 const loadingStyle = { textAlign: 'center', padding: '20px' };
 

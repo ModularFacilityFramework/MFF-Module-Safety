@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
 
-const wrapperStyle = { border: '1px solid #ddd', borderRadius: '4px', overflow: 'auto' };
-const tableStyle = { width: '100%', borderCollapse: 'collapse' };
-const theadStyle = { backgroundColor: '#f8f9fa' };
-const thStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid #ddd', fontSize: '13px' };
-const tdStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid #eee', fontSize: '13px' };
+// Colours are core's theme variables, never hex (docs/MFF-Core_module-ui-guide.md,
+// "Theme and layout"); core already pads the page, so no outer margins here.
+const wrapperStyle = { border: '1px solid var(--line)', borderRadius: '4px', overflow: 'auto' };
+const tableStyle = { width: '100%', borderCollapse: 'collapse', color: 'var(--ink)' };
+const theadStyle = { backgroundColor: 'var(--surface-alt)' };
+const thStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid var(--line)', fontSize: '13px' };
+const tdStyle = { padding: '12px', textAlign: 'left', borderBottom: '1px solid var(--line)', fontSize: '13px' };
 const loadingStyle = { textAlign: 'center', padding: '20px' };
-const errorStyle = { textAlign: 'center', padding: '20px', color: 'red', backgroundColor: '#ffeeee', borderRadius: '4px', margin: '10px 0' };
-const hintStyle = { fontSize: '12px', color: '#856404', backgroundColor: '#fff3cd', border: '1px solid #ffc107', borderRadius: '4px', padding: '8px 12px', display: 'inline-block', marginBottom: '12px' };
-const saveButtonStyle = { padding: '5px 10px', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', backgroundColor: '#007bff', marginTop: '12px' };
-const savedChipStyle = { display: 'inline-block', padding: '2px 6px', margin: '0 0 0 10px', borderRadius: '3px', fontSize: '11px', color: 'white', backgroundColor: '#28a745' };
+const errorStyle = { textAlign: 'center', padding: '20px', color: 'var(--danger)', border: '1px solid var(--danger)', borderRadius: '4px' };
+const hintStyle = { fontSize: '12px', color: 'var(--ink-muted)', backgroundColor: 'var(--surface-alt)', border: '1px solid var(--line)', borderRadius: '4px', padding: '8px 12px', display: 'inline-block', marginBottom: '8px' };
+const saveButtonStyle = { padding: '5px 10px', color: 'var(--on-chrome)', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', backgroundColor: 'var(--brand)', marginTop: '8px' };
+const savedChipStyle = { display: 'inline-block', padding: '2px 6px', margin: '0 0 0 10px', borderRadius: '3px', fontSize: '11px', color: 'var(--on-chrome)', backgroundColor: 'var(--status-ok)' };
 
 // Order-independent form of an access map, to tell whether it differs from
 // what the server holds.
