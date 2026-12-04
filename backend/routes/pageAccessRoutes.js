@@ -5,6 +5,13 @@
 // coreApi - see docs/MFF-Core_module-core-api.md for the full contract.
 const express = require('express');
 
+// The detail of a server error goes to the log, never to the browser: it can
+// name tables, hosts or database users.
+function fail(res, error, err) {
+  console.error(`[safety] ${error}:`, err);
+  res.status(500).json({ error });
+}
+
 const KNOWN_PAGES = [
   { key: 'overview', label: 'Overview' }
 ];
@@ -30,14 +37,14 @@ module.exports = function buildRouter(coreApi) {
       }
       res.json({ pages: KNOWN_PAGES, roles, access });
     } catch (err) {
-      res.status(500).json({ error: 'Failed to fetch page access', message: err.message });
+      fail(res, 'Failed to fetch page access', err);
     } finally {
       conn.release();
     }
   });
 
   router.put('/page-access', coreApi.authenticateToken, mayEdit, async (req, res) => {
-    const { access } = req.body;
+    const { access } = req.body || {};
     if (!access || typeof access !== 'object') return res.status(400).json({ error: 'access object is required' });
 
     const conn = await coreApi.pool.getConnection();
@@ -46,7 +53,8 @@ module.exports = function buildRouter(coreApi) {
       await conn.beginTransaction();
       await conn.query('DELETE FROM safety_page_access');
       for (const page of KNOWN_PAGES) {
-        const requestedRoles = Array.isArray(access[page.key]) ? access[page.key] : [];
+        // A role sent twice would break the primary key.
+        const requestedRoles = new Set(Array.isArray(access[page.key]) ? access[page.key] : []);
         for (const role of requestedRoles) {
           if (!validRoles.includes(role)) continue;
           await conn.query('INSERT INTO safety_page_access (page_key, role) VALUES (?, ?)', [page.key, role]);
@@ -56,7 +64,7 @@ module.exports = function buildRouter(coreApi) {
       res.json({ success: true });
     } catch (err) {
       await conn.rollback();
-      res.status(500).json({ error: 'Failed to update page access', message: err.message });
+      fail(res, 'Failed to update page access', err);
     } finally {
       conn.release();
     }

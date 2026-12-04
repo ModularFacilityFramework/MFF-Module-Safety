@@ -4,6 +4,13 @@
 // into an mff-core checkout. See docs/MFF-Core_module-core-api.md for the full contract.
 const express = require('express');
 
+// The detail of a server error goes to the log, never to the browser: it can
+// name tables, hosts or database users.
+function fail(res, error, err) {
+  console.error(`[safety] ${error}:`, err);
+  res.status(500).json({ error });
+}
+
 module.exports = function buildRouter(coreApi) {
   const router = express.Router();
 
@@ -17,7 +24,7 @@ module.exports = function buildRouter(coreApi) {
       );
       res.json(rows);
     } catch (err) {
-      res.status(500).json({ error: 'Failed to fetch things', message: err.message });
+      fail(res, 'Failed to fetch things', err);
     } finally {
       conn.release();
     }
@@ -25,8 +32,10 @@ module.exports = function buildRouter(coreApi) {
 
   // POST /api/safety/things - staff-only example (checkRole gate)
   router.post('/things', coreApi.authenticateToken, coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
-    const { name } = req.body;
-    if (!name) return res.status(400).json({ error: 'name is required' });
+    const { name } = req.body || {};
+    if (typeof name !== 'string' || !name.trim() || name.length > 255) {
+      return res.status(400).json({ error: 'name is required (text, up to 255 characters)' });
+    }
 
     const conn = await coreApi.pool.getConnection();
     try {
@@ -38,7 +47,7 @@ module.exports = function buildRouter(coreApi) {
       // core's own pool config) - result.insertId is already a plain Number.
       res.status(201).json({ id: result.insertId, name, owner_id: req.user.id });
     } catch (err) {
-      res.status(500).json({ error: 'Failed to create thing', message: err.message });
+      fail(res, 'Failed to create thing', err);
     } finally {
       conn.release();
     }
