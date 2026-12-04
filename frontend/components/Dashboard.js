@@ -23,6 +23,17 @@ const TABS = [
   { key: 'overview', label: 'Overview', component: OverviewTab }
 ];
 
+// Where each tab's help is, in docs/help/safety/. The Overview tab shares
+// overview.md with the module's introduction; other tabs have a page each.
+// Give every new tab its help page.
+const HELP = {
+  'overview': { page: 'overview', anchor: 'overview-tab' },
+  'page-access': { page: 'page-access' }
+};
+
+// Stands in for coreApi.ui.HelpIcon on cores that don't have it.
+const NoHelpIcon = () => null;
+
 // Colours come from core's theme variables (never hex: docs/MFF-Core_module-ui-guide.md,
 // "Theme and layout"), so dark mode works. Core already pads the page by 8 px,
 // so this component adds no outer padding or panel of its own.
@@ -46,6 +57,8 @@ function tabStyle(isActive) {
 }
 
 const contentPanelStyle = {};
+
+const helpIconStyle = { marginLeft: 'auto', alignSelf: 'center', paddingRight: '8px' };
 
 const loadingStyle = { textAlign: 'center', padding: '20px' };
 
@@ -80,6 +93,7 @@ function Dashboard({ coreApi }) {
   const currentTab = visibleTabs.find(t => t.key === activeTab) || visibleTabs[0];
   if (!currentTab) return <div style={loadingStyle}>You don't have access to any tab in this module.</div>;
   const ActiveComponent = currentTab.component;
+  const HelpIcon = (coreApi.ui && coreApi.ui.HelpIcon) || NoHelpIcon;
 
   return (
     <div>
@@ -93,6 +107,9 @@ function Dashboard({ coreApi }) {
             {tab.label}
           </div>
         ))}
+        <div style={helpIconStyle}>
+          <HelpIcon module="safety" {...HELP[currentTab.key]} label={currentTab.label} />
+        </div>
       </div>
       <div style={contentPanelStyle}>
         <ActiveComponent coreApi={coreApi} />

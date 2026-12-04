@@ -1,7 +1,7 @@
 {
   "id": "safety",
   "label": "Safety & compliance",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "tablePrefix": "safety_",
   "mountPath": "/safety",
   "backendEntry": "backend/index.js",

@@ -20,6 +20,8 @@ const accessSnapshot = (access) => JSON.stringify(
 );
 // Stands in for coreApi.useHoldReload on cores that don't have it.
 const useNoReloadHold = () => {};
+// Stands in for coreApi.ui.HelpTip on cores that don't have it.
+const NoHelpTip = ({ children }) => children || null;
 
 function PageAccessTab({ coreApi }) {
   const { api } = coreApi;
@@ -43,6 +45,9 @@ function PageAccessTab({ coreApi }) {
   // Core's shared natural sorting (see "Sortable tables" in
   // docs/MFF-Core_module-core-api.md). Must stay above the early returns.
   const { SortHeader } = coreApi.ui;
+  // Field tips come from docs/help/safety/tips.md, section "page-access".
+  const HelpTip = coreApi.ui.HelpTip || NoHelpTip;
+  const tip = (tipKey, children) => <HelpTip module="safety" tab="page-access" tipKey={tipKey}>{children}</HelpTip>;
   const columns = { page: (page) => page.label };
   for (const role of roles) {
     columns[`role:${role}`] = (page) => (access[page.key] || []).includes(role);
@@ -97,8 +102,8 @@ function PageAccessTab({ coreApi }) {
         <table style={tableStyle}>
           <thead style={theadStyle}>
             <tr>
-              <SortHeader table={table} column="page" label="Page" style={thStyle}>Page</SortHeader>
-              {roles.map(role => <SortHeader key={role} table={table} column={`role:${role}`} label={role} style={thStyle}>{role}</SortHeader>)}
+              <SortHeader table={table} column="page" label="Page" style={thStyle}>{tip('page', 'Page')}</SortHeader>
+              {roles.map(role => <SortHeader key={role} table={table} column={`role:${role}`} label={role} style={thStyle}>{tip('role', role)}</SortHeader>)}
             </tr>
           </thead>
           <tbody>
@@ -118,6 +123,7 @@ function PageAccessTab({ coreApi }) {
       {canSave && (
         <div>
           <button style={saveButtonStyle} onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+          {' '}{tip('save')}
           {saved && <span style={savedChipStyle}>Saved</span>}
         </div>
       )}
