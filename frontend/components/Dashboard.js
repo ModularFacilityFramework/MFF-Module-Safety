@@ -6,10 +6,11 @@
 //
 // Add a new tab here for every real page/section this module grows.
 // Who may use what is core's decision only (core's Access page): this module
-// keeps no access setting, role list or gate of its own. A tab that needs its
-// own audience is declared under "pages" in module.manifest.json and checked
-// with coreApi.useModuleAccess here and coreApi.requirePage on its routes
-// (docs/MFF-Core_module-access.md).
+// keeps no access setting, role list or gate of its own. Each tab is a page
+// under "pages" in module.manifest.json, with none/read/write access: guard its
+// routes with coreApi.requirePage, and hide or disable edit buttons when
+// coreApi.useModuleAccess('safety').canWrite(key) is false (an older core has
+// no canWrite: treat as true). See docs/MFF-Core_module-access.md.
 import React from 'react';
 import OverviewTab from './OverviewTab';
 

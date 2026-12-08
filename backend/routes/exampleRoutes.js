@@ -14,8 +14,8 @@ function fail(res, error, err) {
 module.exports = function buildRouter(coreApi) {
   const router = express.Router();
 
-  // GET /api/safety/things - any authenticated user
-  router.get('/things', coreApi.authenticateToken, async (req, res) => {
+  // GET /api/safety/things - needs read access to the Overview page
+  router.get('/things', coreApi.authenticateToken, coreApi.requirePage('overview'), async (req, res) => {
     const conn = await coreApi.pool.getConnection();
     try {
       const rows = await conn.query(
@@ -30,8 +30,8 @@ module.exports = function buildRouter(coreApi) {
     }
   });
 
-  // POST /api/safety/things - example of a write permission within a page
-  router.post('/things', coreApi.authenticateToken, coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
+  // POST /api/safety/things - needs write access (core asks for it on any non-GET)
+  router.post('/things', coreApi.authenticateToken, coreApi.requirePage('overview'), async (req, res) => {
     const { name } = req.body || {};
     if (typeof name !== 'string' || !name.trim() || name.length > 255) {
       return res.status(400).json({ error: 'name is required (text, up to 255 characters)' });

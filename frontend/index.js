@@ -6,6 +6,8 @@
 // The Dashboard tab and the left-menu entry are one page (the user's rule for
 // every module): both registrations must keep the same label and the same
 // component. The menu registration also gives the page its own path.
+// pageKey makes core hide both from someone with no access to the Overview
+// page. When a second tab is added, filter tabs in Dashboard.js instead.
 //
 // `position` below is NOT part of coreApi today - registerDashboardTab only
 // reads {key, label, component}, so this field is currently a no-op. It's
@@ -25,6 +27,7 @@ export function register(coreApi) {
     label: manifest.label,
     icon: 'SC', // shown in the left menu (1-2 characters); older cores ignore it
     component: Page,
+    pageKey: 'overview',
     position: 11 // placeholder - see comment above; real value depends on core's published numbers
   });
 
@@ -33,6 +36,7 @@ export function register(coreApi) {
     label: manifest.label,
     icon: 'SC',
     path: `/${manifest.id}`,
-    component: Page
+    component: Page,
+    pageKey: 'overview'
   });
 }
