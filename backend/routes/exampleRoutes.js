@@ -30,8 +30,9 @@ module.exports = function buildRouter(coreApi) {
     }
   });
 
-  // POST /api/safety/things - needs write access (core asks for it on any non-GET)
-  router.post('/things', coreApi.authenticateToken, coreApi.requirePage('overview'), async (req, res) => {
+  // POST /api/safety/things - needs write access to the Administration page,
+  // which is closed until granted on core's Access page
+  router.post('/things', coreApi.authenticateToken, coreApi.requirePage('admin'), async (req, res) => {
     const { name } = req.body || {};
     if (typeof name !== 'string' || !name.trim() || name.length > 255) {
       return res.status(400).json({ error: 'name is required (text, up to 255 characters)' });

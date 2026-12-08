@@ -1,7 +1,7 @@
 {
   "id": "safety",
   "label": "Safety & compliance",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "tablePrefix": "safety_",
   "mountPath": "/safety",
   "backendEntry": "backend/index.js",
@@ -12,6 +12,11 @@
       "key": "overview",
       "label": "Overview",
       "openByDefault": true
+    },
+    {
+      "key": "admin",
+      "label": "Administration",
+      "admin": true
     }
   ]
 }
