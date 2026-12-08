@@ -30,7 +30,7 @@ module.exports = function buildRouter(coreApi) {
     }
   });
 
-  // POST /api/safety/things - staff-only example (checkRole gate)
+  // POST /api/safety/things - example of a write permission within a page
   router.post('/things', coreApi.authenticateToken, coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
     const { name } = req.body || {};
     if (typeof name !== 'string' || !name.trim() || name.length > 255) {
