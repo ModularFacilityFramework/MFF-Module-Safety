@@ -30,29 +30,5 @@ module.exports = function buildRouter(coreApi) {
     }
   });
 
-  // POST /api/safety/things - needs write access to the Administration page,
-  // which is closed until granted on core's Access page
-  router.post('/things', coreApi.authenticateToken, coreApi.requirePage('admin'), async (req, res) => {
-    const { name } = req.body || {};
-    if (typeof name !== 'string' || !name.trim() || name.length > 255) {
-      return res.status(400).json({ error: 'name is required (text, up to 255 characters)' });
-    }
-
-    const conn = await coreApi.pool.getConnection();
-    try {
-      const result = await conn.query(
-        'INSERT INTO safety_things (name, owner_id) VALUES (?, ?)',
-        [name, req.user.id]
-      );
-      // coreApi.pool is created with bigIntAsNumber/insertIdAsNumber (matching
-      // core's own pool config) - result.insertId is already a plain Number.
-      res.status(201).json({ id: result.insertId, name, owner_id: req.user.id });
-    } catch (err) {
-      fail(res, 'Failed to create thing', err);
-    } finally {
-      conn.release();
-    }
-  });
-
   return router;
 };

@@ -8,14 +8,6 @@
 // component. The menu registration also gives the page its own path.
 // pageKey makes core hide both from someone with no access to the Overview
 // page. When a second tab is added, filter tabs in Dashboard.js instead.
-//
-// `position` below is NOT part of coreApi today - registerDashboardTab only
-// reads {key, label, component}, so this field is currently a no-op. It's
-// left in as the shape of a pending core feature request (numeric ordering
-// for the Dashboard tab bar, WordPress-style magic numbers, so a module can
-// land e.g. right after the File Upload tab). Remove it if that request
-// gets dropped; update the value once core actually implements and
-// publishes real position numbers.
 import Dashboard from './components/Dashboard';
 import manifest from '../module.manifest.json';
 
@@ -27,8 +19,7 @@ export function register(coreApi) {
     label: manifest.label,
     icon: 'SC', // shown in the left menu (1-2 characters); older cores ignore it
     component: Page,
-    pageKey: 'overview',
-    position: 11 // placeholder - see comment above; real value depends on core's published numbers
+    pageKey: 'overview'
   });
 
   coreApi.registerMenuPage(manifest.id, {

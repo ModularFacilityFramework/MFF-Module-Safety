@@ -1,8 +1,5 @@
 /* Colours are core's theme variables, never hex. No padding or page heading
    here: core pads the page, and the tab already names it. */
-.container {
-}
-
 .loading,
 .empty {
   color: var(--ink-muted);
