@@ -5,8 +5,10 @@ const express = require('express');
 const manifest = require('../module.manifest.json');
 const createModulePool = require('./config/database');
 const buildExampleRouter = require('./routes/exampleRoutes');
+const registerDailyReport = require('./dailyReport');
 
 module.exports = function register(coreApi) {
+  registerDailyReport(coreApi);
   const moduleApi = { ...coreApi, pool: createModulePool(coreApi) };
   const router = express.Router();
   router.use(buildExampleRouter(moduleApi));
