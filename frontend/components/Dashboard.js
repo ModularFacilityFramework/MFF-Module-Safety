@@ -9,8 +9,7 @@
 // keeps no access setting, role list or gate of its own. Each tab is a page
 // under "pages" in module.manifest.json, with none/read/write access: guard its
 // routes with coreApi.requirePage, and hide or disable edit buttons when
-// coreApi.useModuleAccess('safety').canWrite(key) is false (an older core has
-// no canWrite: treat as true). See docs/MFF-Core_module-access.md.
+// coreApi.useModuleAccess('safety').canWrite(key) is false. See docs/MFF-Core_module-access.md.
 import React from 'react';
 import OverviewTab from './OverviewTab';
 
@@ -24,9 +23,6 @@ const TABS = [
 const HELP = {
   overview: { page: 'overview', anchor: 'overview-tab' }
 };
-
-// Stands in for coreApi.ui.HelpIcon on cores that don't have it.
-const NoHelpIcon = () => null;
 
 // Colours come from core's theme variables (never hex: docs/MFF-Core_module-ui-guide.md,
 // "Theme and layout"), so dark mode works. Core already pads the page by 8 px,
@@ -61,7 +57,7 @@ function Dashboard({ coreApi }) {
 
   const currentTab = TABS.find(t => t.key === activeTab) || TABS[0];
   const ActiveComponent = currentTab.component;
-  const HelpIcon = (coreApi.ui && coreApi.ui.HelpIcon) || NoHelpIcon;
+  const { HelpIcon } = coreApi.ui;
 
   return (
     <div>
