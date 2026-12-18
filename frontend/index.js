@@ -17,7 +17,7 @@ export function register(coreApi) {
   coreApi.registerDashboardTab(manifest.id, {
     key: manifest.id,
     label: manifest.label,
-    icon: 'SC', // shown in the left menu (1-2 characters); older cores ignore it
+    icon: 'SC', // shown in the left menu (1-2 characters)
     component: Page,
     pageKey: 'overview'
   });

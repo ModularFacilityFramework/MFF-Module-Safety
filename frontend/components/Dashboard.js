@@ -2,7 +2,7 @@
 // registerDashboardTab/registerMenuPage in frontend/index.js. Core already
 // applies the outer page padding/background, so this component starts
 // directly with its own sub-tab bar. See docs/MFF-Core_module-ui-guide.md
-// (sub-tab bar pattern).
+// (sub-tab bar pattern). The tab bar uses core's shared mff-tabs styles.
 //
 // Add a new tab here for every real page/section this module grows.
 // Who may use what is core's decision only (core's Access page): this module
@@ -24,28 +24,6 @@ const HELP = {
   overview: { page: 'overview', anchor: 'overview-tab' }
 };
 
-// Colours come from core's theme variables (never hex: docs/MFF-Core_module-ui-guide.md,
-// "Theme and layout"), so dark mode works. Core already pads the page by 8 px,
-// so this component adds no outer padding or panel of its own.
-const tabBarStyle = {
-  display: 'flex',
-  borderBottom: '1px solid var(--line)',
-  marginBottom: '8px',
-  backgroundColor: 'var(--surface-alt)'
-};
-
-function tabStyle(isActive) {
-  return {
-    padding: '6px 14px',
-    cursor: 'pointer',
-    backgroundColor: isActive ? 'var(--surface)' : 'transparent',
-    borderBottom: isActive ? '2px solid var(--brand)' : '2px solid transparent',
-    color: isActive ? 'var(--brand)' : 'var(--ink)',
-    fontWeight: isActive ? 600 : 'normal',
-    fontSize: '13px'
-  };
-}
-
 const helpIconStyle = { marginLeft: 'auto', alignSelf: 'center', paddingRight: '8px' };
 
 function Dashboard({ coreApi }) {
@@ -61,15 +39,18 @@ function Dashboard({ coreApi }) {
 
   return (
     <div>
-      <div style={tabBarStyle}>
+      <div className="mff-tabs" role="tablist">
         {TABS.map(tab => (
-          <div
+          <button
             key={tab.key}
-            style={tabStyle(tab.key === currentTab.key)}
+            type="button"
+            role="tab"
+            className="mff-tab"
+            aria-selected={tab.key === currentTab.key}
             onClick={() => setActiveTab(tab.key)}
           >
             {tab.label}
-          </div>
+          </button>
         ))}
         <div style={helpIconStyle}>
           <HelpIcon module="safety" {...HELP[currentTab.key]} label={currentTab.label} />
