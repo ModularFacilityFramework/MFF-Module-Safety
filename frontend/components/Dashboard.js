@@ -24,8 +24,6 @@ const HELP = {
   overview: { page: 'overview', anchor: 'overview-tab' }
 };
 
-const helpIconStyle = { marginLeft: 'auto', alignSelf: 'center', paddingRight: '8px' };
-
 function Dashboard({ coreApi }) {
   // Remembered per user across leaving the page, reload and logout. A saved
   // tab that no longer exists falls back to the first one.
@@ -52,9 +50,8 @@ function Dashboard({ coreApi }) {
             {tab.label}
           </button>
         ))}
-        <div style={helpIconStyle}>
-          <HelpIcon module="safety" {...HELP[currentTab.key]} label={currentTab.label} />
-        </div>
+        <span className="mff-spacer" />
+        <HelpIcon module="safety" {...HELP[currentTab.key]} label={currentTab.label} />
       </div>
       <ActiveComponent coreApi={coreApi} />
     </div>
